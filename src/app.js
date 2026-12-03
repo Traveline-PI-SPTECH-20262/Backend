@@ -25,7 +25,7 @@ app.use('/dashboard', dashboardRoutes);
 app.use('/upload', require('./routes/upload.routes'));
 app.use('/admin', require('./routes/admin.routes'));
 app.use('/agencia', agenciaRoutes);
-
+app.use('/relatorio', require('./routes/relatorio.routes'));
 app.use('/recomendacoes', require('./routes/recomendacoes.routes'));
 
 module.exports = app;
