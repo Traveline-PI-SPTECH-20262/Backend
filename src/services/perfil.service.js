@@ -51,17 +51,18 @@ async function getPreferencias(idusuario) {
 }
 
 async function salvarPreferencias(idusuario, dados) {
-    const campos = ['temaClaro', 'totalTuristas', 'viaAerea', 'viaTerrestre', 'viaMaritima', 'viaFluvial', 'paisesEmissores'];
+    const campos = ['temaClaro', 'evolucaoDemanda', 'mercadosDestaque','participacaoMercados','sazonalidadeTuristica', 'preferenciaTransporte', 'distribuicaoGeografica'];
     const valores = [];
     for (const campo of campos) {
         valores.push(Number(dados[campo]));
     }
     const [resultado] = await db.execute(
-        `INSERT INTO preferencias_usuario (idUsuario, temaClaro, totalTuristas, viaAerea, viaTerrestre, viaMaritima, viaFluvial, paisesEmissores)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE temaClaro = ?, totalTuristas = ?, viaAerea = ?, viaTerrestre = ?, viaMaritima = ?, viaFluvial = ?, paisesEmissores = ?`,
+        `INSERT INTO preferencias_usuario (idUsuario, temaClaro, evolucaoDemanda, mercadosDestaque, participacaoMercados, sazonalidadeTuristica, preferenciaTransporte, distribuicaoGeografica)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE temaClaro = ?, evolucaoDemanda = ?, mercadosDestaque = ?, participacaoMercados = ?, sazonalidadeTuristica = ?, preferenciaTransporte = ?, distribuicaoGeografica = ?`, 
         [idusuario].concat(valores, valores)
     );
+    
     return resultado;
 }
 

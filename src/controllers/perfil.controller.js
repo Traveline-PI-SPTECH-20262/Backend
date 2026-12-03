@@ -59,7 +59,7 @@ async function getPreferencias(req, res) {
 }
 
 async function salvarPreferencias(req, res) {
-    const campos = ['temaClaro', 'totalTuristas', 'viaAerea', 'viaTerrestre', 'viaMaritima', 'viaFluvial', 'paisesEmissores'];
+    const campos = ['temaClaro', 'evolucaoDemanda', 'mercadosDestaque','participacaoMercados','sazonalidadeTuristica', 'preferenciaTransporte', 'distribuicaoGeografica'];
     const idusuario = Number(req.params.idusuario);
     if (!Number.isSafeInteger(idusuario) || idusuario <= 0) {
         return res.status(400).json({ mensagem: 'Usuário inválido.' });

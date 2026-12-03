@@ -69,38 +69,111 @@ function agrupar(linhas, campo) {
     return grupos;
 }
 
-function montarKpis(atuais, anteriores) {
-    const kpis = [{
-        chave: 'totalTuristas',
-        titulo: 'Total de turistas',
-        valor: somar(atuais),
-        variacao: variacao(somar(atuais), somar(anteriores)),
-        icone: '👤'
-    }];
+function montarKpis(atuais, anteriores, meses, ufs) {
+    const totalAtual = somar(atuais);
+    const totalAnterior = somar(anteriores);
 
-    for (const via of VIAS) {
-        const atual = somar(atuais, via.meio);
-        const anterior = somar(anteriores, via.meio);
+    const formatarNumero = (valor) =>
+        Number(valor).toLocaleString('pt-BR');
 
-        kpis.push({
-            chave: via.chave, titulo: via.titulo, meio: via.meio,
-            valor: atual, variacao: variacao(atual, anterior), icone: via.icone
-        });
-    }
+    const formatarPercentual = (valor) => {
+        if (valor === null) return 'Sem comparação';
 
-    const paisesAtual = contarPaises(atuais);
-    const paisesAnterior = contarPaises(anteriores);
+        const sinal = valor > 0 ? '+' : '';
+        return sinal + valor.toLocaleString('pt-BR', {
+            maximumFractionDigits: 1
+        }) + '%';
+    };
 
-    kpis.push({
-        chave: 'paisesEmissores',
-        titulo: 'Países emissores',
-        valor: paisesAtual,
-        variacao: variacao(paisesAtual, paisesAnterior),
-        icone: '🌎'
-    });
+    const evolucao = variacao(totalAtual, totalAnterior);
 
-    return kpis;
+    const mercados = agrupar(atuais, 'nome');
+    const principalMercado = mercados[0];
+
+    const participacaoMercado = principalMercado && totalAtual > 0
+        ? (principalMercado.valor / totalAtual) * 100
+        : 0;
+
+    const dadosSazonalidade = montarSazonalidade(meses);
+    const mesDestaque = [...dadosSazonalidade]
+        .sort((a, b) => b.valor - a.valor)[0];
+
+    const transportes = agrupar(atuais, 'meio');
+    const transporteDestaque = transportes[0];
+    const participacaoTransporte = transporteDestaque && totalAtual > 0
+        ? (transporteDestaque.valor / totalAtual) * 100
+        : 0;
+
+    const estados = ufs.map(uf => ({
+        nome: uf.nome,
+        valor: Number(uf.valor)
+    }));
+
+    const estadoDestaque = estados.sort((a, b) => b.valor - a.valor)[0];
+
+    const totalEstados = estados.reduce((total, uf) => total + uf.valor, 0);
+
+    const participacaoEstado = estadoDestaque && totalEstados > 0
+        ? (estadoDestaque.valor / totalEstados) * 100
+        : 0;
+
+    return [
+        {
+            chave: 'evolucaoDemanda',
+            titulo: 'Evolução da demanda',
+            valor: formatarPercentual(evolucao),
+            detalhe: `${formatarNumero(totalAtual)} turistas no ano selecionado`,
+            icone: '📈'
+        },
+        {
+            chave: 'mercadosDestaque',
+            titulo: 'Mercado emissor em destaque',
+            valor: principalMercado?.nome || 'Sem dados',
+            detalhe: principalMercado
+                ? `${formatarNumero(principalMercado.valor)} turistas`
+                : 'Nenhum mercado identificado',
+            icone: '🌎'
+        },
+        {
+            chave: 'participacaoMercados',
+            titulo: 'Participação dos mercados',
+            valor: participacaoMercado.toFixed(1).replace('.', ',') + '%',
+            detalhe: principalMercado
+                ? `Participação de ${principalMercado.nome}`
+                : 'Sem dados disponíveis',
+            icone: '📊'
+        },
+        {
+            chave: 'sazonalidadeTuristica',
+            titulo: 'Sazonalidade turística',
+            valor: mesDestaque?.nome || 'Sem dados',
+            detalhe: mesDestaque
+                ? `${formatarNumero(mesDestaque.valor)} turistas no mês`
+                : 'Sem dados disponíveis',
+            icone: '📅'
+        },
+        {
+            chave: 'preferenciaTransporte',
+            titulo: 'Modalidade mais utilizada',
+            valor: transporteDestaque?.nome || 'Sem dados',
+            detalhe: transporteDestaque
+                ? `${participacaoTransporte.toFixed(1).replace('.', ',')}% das chegadas`
+                : 'Sem dados disponíveis',
+            icone: '✈️'
+        },
+        {
+            chave: 'distribuicaoGeografica',
+            titulo: 'UF com maior volume',
+            valor: estadoDestaque?.nome || 'Sem dados',
+            detalhe: estadoDestaque
+                ? `${participacaoEstado.toFixed(1).replace('.', ',')}% das chegadas por UF`
+                : 'Sem dados disponíveis',
+            icone: '📍'
+        }
+    ];
 }
+
+
 
 function montarOportunidades(atuais, anteriores) {
     const oportunidades = [];
@@ -293,7 +366,7 @@ async function getGeral(idAgencia, filtros = {}) {
             anosDisponiveis: anosDisponiveis,
             continentesDisponiveis: continentesDisponiveis
         },
-        kpis: montarKpis(atuais, anteriores),
+        kpis: montarKpis(atuais, anteriores, meses, ufs),
         // O gráfico de continentes continua mostrando todos (só respeita o ano), para dar para comparar.
         continentes: agrupar(linhasAno, 'continente'),
         paises: topPaises,
