@@ -107,8 +107,14 @@ async function gerarRelatorio(idUsuario, idAgencia) {
 
 async function getRelatorios(idUsuario) {
     try {
+        const dataCriacaoRelatorio = await db.execute(`
+            SELECT dataCriacao FROM relatorio WHERE usuario_idusuario = ? ORDER BY dataCriacao DESC LIMIT 1
+        `, [idUsuario]);
+
+        const dataCriacao = JSON.stringify(dataCriacaoRelatorio[0][0].dataCriacao).substring(1, 11);
+
         const relatorios = await db.execute(
-            `SELECT * FROM relatorio WHERE usuario_idusuario = ? ORDER BY dataCriacao DESC`, [idUsuario]
+            `SELECT * FROM relatorio WHERE usuario_idusuario = ? AND dataCriacao = ? ORDER BY criado_em DESC`, [idUsuario, dataCriacao]
         );
         return relatorios[0];
     } catch (error) {
