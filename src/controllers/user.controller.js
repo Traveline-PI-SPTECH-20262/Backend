@@ -11,7 +11,12 @@ async function register(req, res) {
     return userService.register(req, res);
 }
 
+async function procurarAgencia(req, res) {
+    return userService.procurarAgencia(req, res);
+}
+
 module.exports = {
     auth,
-    register
+    register,
+    procurarAgencia
 }

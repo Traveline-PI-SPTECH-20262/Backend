@@ -67,16 +67,47 @@ async function register(req, res) {
     }
 }
 
-async function listarCargos(req, res) {
-    try {
-        const [cargos] = await db.execute(
-            "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
-        );
-        return res.status(200).json(cargos);
-    } catch (erro) {
-        console.error('Erro ao carregar cargos:', erro);
-        return res.status(500).json({ message: 'Erro ao carregar cargos.' });
+
+async function procurarAgencia(req, res) {
+    const codigo = String(req.body?.codigoAtivacao ?? '').trim();
+    if (!codigo) {
+        return res.status(400).json({ message: 'Código de ativação não fornecido.' });
+    }
+    try {
+        const [agencia] = await db.execute(
+            `SELECT a.idAgencia, a.nome
+               FROM codigo_ativacao ca
+               JOIN agencia a ON a.idAgencia = ca.idAgencia
+              WHERE ca.codigo = ? AND ca.status = 1 AND a.status = 1`,
+            [codigo]
+        );
+        if (agencia.length === 0) {
+            return res.status(404).json({ message: 'Agência não encontrada.' });
+        }
+        const [cargos] = await db.execute(
+            'SELECT idCargo, cargo, idAgencia FROM cargo WHERE cargo <> \'Administrador\' AND idAgencia = ? ORDER BY cargo',
+            [agencia[0].idAgencia]
+        );
+        return res.status(200).json({ agencia: agencia[0], cargos });
+    } catch (erro) {
+        console.error('Erro ao procurar agência:', erro);
+        return res.status(500).json({ message: 'Erro ao procurar agência.' });
     }
 }
 
-module.exports = { auth, register, listarCargos };
+async function listarCargos(req, res) {
+    try {
+        const [cargos] = await db.execute(
+          "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
+        );
+
+        
+        return res.status(200).json(cargos);
+        
+    } catch (erro) {
+        console.error('Erro ao carregar cargos:', erro);
+        return res.status(500).json({ message: 'Erro ao carregar cargos.' });
+    }
+}
+
+module.exports = { auth, register, listarCargos, procurarAgencia };
