@@ -24,4 +24,6 @@ router.delete('/:idusuario', function(req, res) {
 router.post('/preferencias/:idusuario', function(req, res) {
     perfilController.salvarPreferencias(req, res);
 });
+
+
 module.exports = router

@@ -28,4 +28,8 @@ router.patch("/:id/token", (req, res) => {
   agenciaController.gerarNovoToken(req, res);
 });
 
+router.get("/:id/cargos", (req, res) => {
+  agenciaController.listarCargos(req, res);
+});
+
 module.exports = router;

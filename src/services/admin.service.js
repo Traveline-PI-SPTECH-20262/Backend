@@ -3,7 +3,7 @@ const perfilService = require('./perfil.service');
 
 async function listarUsuarios(idAgencia) {
     const [usuarios] = await db.execute(
-        'SELECT usuario.idusuario, usuario.nome, usuario.email, cargo.cargo, usuario.idAgencia FROM usuario INNER JOIN cargo ON usuario.idCargo = cargo.idCargo WHERE idAgencia = ? ORDER BY nome;',
+        'SELECT usuario.idusuario, usuario.nome, usuario.email, cargo.cargo, usuario.idAgencia FROM usuario INNER JOIN cargo ON usuario.idCargo = cargo.idCargo WHERE usuario.idAgencia = ? ORDER BY nome;',
         [idAgencia]
     );
     return usuarios;

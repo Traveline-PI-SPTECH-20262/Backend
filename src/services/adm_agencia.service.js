@@ -6,6 +6,21 @@ const { randomInt } = require('crypto');
         return agencias;
     }
 
+    async function listarCargos(req, res) {
+    try {
+        const [cargos] = await db.execute(
+          "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
+        );
+
+        
+        return res.status(200).json(cargos);
+        
+    } catch (erro) {
+        console.error('Erro ao carregar cargos:', erro);
+        return res.status(500).json({ message: 'Erro ao carregar cargos.' });
+    }
+}
+
     async function buscarAgencia(idAgencia) {
         const [agencias] = await db.execute(
             'SELECT * FROM agencia WHERE idAgencia = ?',
@@ -160,5 +175,6 @@ module.exports = {
     cadastrarAgencia,
     atualizarAgencia,
     deletarAgencia,
-    gerarNovoToken
+    gerarNovoToken,
+    listarCargos
 };

@@ -3,10 +3,11 @@ const agenciaService = require("../services//adm_agencia.service");
 async function listarAgencias(req, res) {
   try {
     const resultado = await agenciaService.listarAgencias();
-    return res.status(200).json(resultado);
+    const cargos = await agenciaService.listarCargos();
+    return res.status(200).json({ agencias: resultado, cargos: cargos });
   } catch (erro) {
     console.error(erro);
-    return res.status(500).json({ mensagem: "Erro ao listar agências." });
+    return res.status(500).json({ mensagem: "Erro ao listar agências" });
   }
 }
 
@@ -109,6 +110,17 @@ async function deletarAgencia(req, res) {
   }
 }
 
+async function listarCargos(req, res) {
+  try {
+    const resultado = await agenciaService.listarCargos(req.params.id);
+
+    return res.status(200).json(resultado);
+  } catch (erro) {
+    console.error(erro);
+    return res.status(500).json({ mensagem: "Erro ao listar cargos." });
+  }
+}
+
 module.exports = {
   listarAgencias,
   buscarAgencia,
@@ -116,4 +128,5 @@ module.exports = {
   atualizarAgencia,
   deletarAgencia,
   gerarNovoToken,
+  listarCargos,
 };
