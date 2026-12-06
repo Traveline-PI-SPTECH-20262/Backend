@@ -66,4 +66,9 @@ async function salvarPreferencias(idusuario, dados) {
     return resultado;
 }
 
-module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias };
+async function getPermissoes(idCargo) {
+    const [resultado] = await db.execute(`SELECT c.idCargo, c.cargo, GROUP_CONCAT(t.tela SEPARATOR ', ') AS telas FROM cargo AS c LEFT JOIN permissao AS p ON p.idCargo = c.idCargo JOIN tela AS t ON p.idTela = t.idTela WHERE c.idCargo = ? GROUP BY c.idCargo, c.cargo, c.criado_em ORDER BY c.idCargo`, [idCargo]);
+    return resultado;
+}
+
+module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes };

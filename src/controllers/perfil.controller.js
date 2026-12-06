@@ -80,4 +80,20 @@ async function salvarPreferencias(req, res) {
     }
 }
 
-module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias };
+async function getPermissoes(req, res) {
+    const idCargo = Number(req.params.idCargo);
+    if (!Number.isSafeInteger(idCargo) || idCargo <= 0) {
+        return res.status(400).json({ mensagem: 'idCargo inválido.' });
+    }
+
+    try {
+        const resultado = await perfilService.getPermissoes(idCargo);
+        if (!resultado) return res.status(404).json({ mensagem: 'idCargo não encontrado.' });
+        return res.status(200).json(resultado);
+    } catch (erro) {
+        console.error('Erro ao carregar permissões:', erro);
+        return res.status(500).json({ mensagem: 'Erro ao carregar as permissões.' });
+    }
+}
+
+module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes };

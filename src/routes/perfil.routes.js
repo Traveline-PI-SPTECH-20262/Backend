@@ -7,6 +7,11 @@ router.get('/preferencias/:idusuario', function (req, res) {
     perfilController.getPreferencias(req, res);
 });
 
+
+router.get('/permissoes/:idCargo', function(req, res) {
+    perfilController.getPermissoes(req, res);
+});
+
 router.get('/:id/:idagencia', function (req, res) {
     perfilController.getPerfil(req, res);
 });
@@ -24,6 +29,7 @@ router.delete('/:idusuario', function(req, res) {
 router.post('/preferencias/:idusuario', function(req, res) {
     perfilController.salvarPreferencias(req, res);
 });
+
 
 
 module.exports = router
