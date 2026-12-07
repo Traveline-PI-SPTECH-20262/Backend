@@ -6,31 +6,14 @@ const { randomInt } = require('crypto');
         return agencias;
     }
 
-    /*
-    async function listarCargos(req, res) {
-        try {
-            const [cargos] = await db.execute(
-            "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
-            );
+    async function listarCargos(idAgencia) {
+    const [cargos] = await db.execute(
+        "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' AND idAgencia = ? ORDER BY cargo",
+        [idAgencia]
+    );
 
-            
-            return res.status(200).json(cargos);
-            
-        } catch (erro) {
-            console.error('Erro ao carregar cargos:', erro);
-            return res.status(500).json({ message: 'Erro ao carregar cargos.' });
-        }
-    }
-    */
-
-    async function listarCargos() {
-        const [cargos] = await db.execute(
-            "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
-        );
-
-        return cargos;
-    }
-
+    return cargos;
+}
 
 
     async function buscarAgencia(idAgencia) {
@@ -42,14 +25,13 @@ const { randomInt } = require('crypto');
         return agencias;
     }
 
-    // GERAR PRIMEIRO TOKEN, NO CADASTRO
     function gerarToken(nomeAgencia) {
         const prefixo = nomeAgencia
-            .replace(/[^a-zA-Z]/g, '') //ignora letras especisais
+            .replace(/[^a-zA-Z]/g, '') 
             .substring(0, 3)
             .toUpperCase();
 
-        const numeros = randomInt(0, 10000000) //sortea numero
+        const numeros = randomInt(0, 10000000) 
             .toString()
             .padStart(7, '0');
         return prefixo + numeros;
@@ -70,7 +52,6 @@ const { randomInt } = require('crypto');
 
             const idAgencia = resultado.insertId;
 
-            // Token de ativação
             let token;
             let cadastrado = false;
 
@@ -107,7 +88,6 @@ const { randomInt } = require('crypto');
     }
 
 
-    // GERAR TOEN NOVO ATUALIZAR
     async function gerarNovoToken(idAgencia) {
         const conexao = await db.getConnection();
         try {

@@ -10,14 +10,20 @@ async function listarUsuarios(idAgencia) {
 }
 
 async function editarUsuario(idusuario, { nome, email, cargo }) {
-    const [alvo] = await db.execute('SELECT cargo.cargo FROM usuario JOIN cargo ON usuario.idCargo = cargo.idCargo WHERE idusuario = ?', [idusuario]);
+    const [alvo] = await db.execute('SELECT cargo.cargo, usuario.idAgencia FROM usuario JOIN cargo ON usuario.idCargo = cargo.idCargo WHERE idusuario = ?', [idusuario]);
     if (alvo.length === 0) {
         return { status: 404, message: 'Usuário não encontrado.' };
     }
     if (alvo[0].cargo === 'Administrador') {
         return { status: 403, message: 'Não é possível editar um administrador.' };
     }
-    const [cargoAlvoId] = await db.execute('SELECT * FROM cargo where cargo = ?', [cargo])
+    const [cargoAlvoId] = await db.execute(
+        'SELECT idCargo FROM cargo WHERE cargo = ? AND idAgencia = ?',
+        [cargo, alvo[0].idAgencia]
+    );
+    if (cargoAlvoId.length === 0) {
+        return { status: 400, message: 'Cargo não encontrado para a agência do usuário.' };
+    }
 
     const [emailEmUso] = await db.execute(
         'SELECT idusuario FROM usuario WHERE email = ? AND idusuario <> ?',

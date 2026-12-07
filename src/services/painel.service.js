@@ -71,9 +71,18 @@ async function atualizarCargo(idCargo, { cargo, telas }) {
 
 async function atualizarFuncionario(idFuncionario, { nome, cargo, email }) {
     try {
+        const [cargos] = await db.execute(
+            'SELECT c.idCargo FROM cargo c JOIN usuario u ON u.idAgencia = c.idAgencia WHERE u.idusuario = ? AND c.cargo = ?',
+            [idFuncionario, cargo.trim()]
+        );
+        if (cargos.length === 0) {
+            const erro = new Error('Cargo não encontrado para a agência do funcionário.');
+            erro.statusCode = 400;
+            throw erro;
+        }
         const [resultado] = await db.execute(
-            'UPDATE usuario SET nome = ?, idCargo = (SELECT idCargo FROM cargo WHERE cargo = ?), email = ? WHERE idUsuario = ?',
-            [nome.trim(), cargo.trim(), email.trim(), idFuncionario]
+            'UPDATE usuario SET nome = ?, idCargo = ?, email = ? WHERE idUsuario = ?',
+            [nome.trim(), cargos[0].idCargo, email.trim(), idFuncionario]
         );
         return { message: 'Funcionário atualizado com sucesso.' };
     } catch (erro) {
