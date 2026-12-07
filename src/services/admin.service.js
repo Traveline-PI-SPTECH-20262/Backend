@@ -18,7 +18,7 @@ async function editarUsuario(idusuario, { nome, email, cargo }) {
         return { status: 403, message: 'Não é possível editar um administrador.' };
     }
     const [cargoAlvoId] = await db.execute(
-        'SELECT idCargo FROM cargo WHERE cargo = ? AND idAgencia = ?',
+        "SELECT idCargo FROM cargo WHERE cargo = ? AND idAgencia = ? AND cargo <> 'Administrador'",
         [cargo, alvo[0].idAgencia]
     );
     if (cargoAlvoId.length === 0) {

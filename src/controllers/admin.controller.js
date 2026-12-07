@@ -1,7 +1,5 @@
 const adminService = require('../services/admin.service');
 
-const CARGOS_PERMITIDOS = ['Gerente', 'Analista'];
-
 function idValido(valor) {
     const id = Number(valor);
     return Number.isSafeInteger(id) && id > 0 ? id : null;
@@ -28,12 +26,12 @@ async function editarUsuario(req, res) {
     if (!nome || !email || !cargo) {
         return res.status(400).json({ message: 'Preencha todos os campos.' });
     }
-    if (!CARGOS_PERMITIDOS.includes(cargo)) {
-        return res.status(400).json({ message: 'Cargo inválido. Use Gerente ou Analista.' });
+    if (typeof cargo !== 'string' || !cargo.trim()) {
+        return res.status(400).json({ message: 'Selecione um cargo válido.' });
     }
 
     try {
-        const resultado = await adminService.editarUsuario(idusuario, { nome, email, cargo });
+        const resultado = await adminService.editarUsuario(idusuario, { nome, email, cargo: cargo.trim() });
         return res.status(resultado.status).json({ message: resultado.message });
     } catch (erro) {
         console.error('Erro ao editar usuário:', erro);
