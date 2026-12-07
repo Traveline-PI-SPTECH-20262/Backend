@@ -2,24 +2,36 @@ const db = require('../database/db');
 const { randomInt } = require('crypto');
 
     async function listarAgencias() {
-        const [agencias] = await db.execute(`SELECT a.idAgencia, a.nome, a.cnpj, a.email, a.dataCadastro, a.telefone, ca.codigo AS codigoAtivacao FROM agencia a LEFT JOIN codigo_ativacao ca ON ca.idAgencia = a.idAgencia AND ca.status = 1 WHERE a.status = 1`);
+        const [agencias] = await db.execute(`SELECT a.idAgencia, a.nome, a.cnpj, a.email, DATE_FORMAT(a.dataCadastro, '%Y-%m-%d') AS dataCadastro, a.telefone, ca.codigo AS codigoAtivacao FROM agencia a LEFT JOIN codigo_ativacao ca ON ca.idAgencia = a.idAgencia AND ca.status = 1 WHERE a.status = 1`);
         return agencias;
     }
 
+    /*
     async function listarCargos(req, res) {
-    try {
+        try {
+            const [cargos] = await db.execute(
+            "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
+            );
+
+            
+            return res.status(200).json(cargos);
+            
+        } catch (erro) {
+            console.error('Erro ao carregar cargos:', erro);
+            return res.status(500).json({ message: 'Erro ao carregar cargos.' });
+        }
+    }
+    */
+
+    async function listarCargos() {
         const [cargos] = await db.execute(
-          "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
+            "SELECT idCargo, cargo FROM cargo WHERE cargo <> 'Administrador' ORDER BY cargo"
         );
 
-        
-        return res.status(200).json(cargos);
-        
-    } catch (erro) {
-        console.error('Erro ao carregar cargos:', erro);
-        return res.status(500).json({ message: 'Erro ao carregar cargos.' });
+        return cargos;
     }
-}
+
+
 
     async function buscarAgencia(idAgencia) {
         const [agencias] = await db.execute(
