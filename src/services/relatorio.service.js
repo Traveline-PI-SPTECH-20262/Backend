@@ -11,13 +11,18 @@ async function podeGerarRelatorio(idUsuario, idAgencia) {
         `SELECT dataCriacao FROM relatorio WHERE usuario_idusuario = ? ORDER BY dataCriacao DESC LIMIT 1`, [idUsuario]
     );
 
-    console.log('Ultimo relatório:', JSON.stringify(ultimoRelatorio[0][0].dataCriacao).toString().substring(1, 11))
 
     const ultimaRecomendacao = await db.execute(
         `SELECT dataGeracao FROM recomendacoes WHERE idAgencia = ? ORDER BY dataGeracao DESC LIMIT 1`, [idAgencia]
     );
 
-    console.log('Última recomendação:', JSON.stringify(ultimaRecomendacao[0][0].dataGeracao).toString().substring(1, 11))
+    if (ultimaRecomendacao[0].length === 0 || !ultimaRecomendacao[0][0].dataGeracao) {
+        return false;
+    }
+
+    if (ultimoRelatorio[0].length === 0 || !ultimoRelatorio[0][0].dataCriacao) {
+        return true;
+    }
 
     if (ultimoRelatorio[0].length > 0 && JSON.stringify(ultimoRelatorio[0][0].dataCriacao).toString().substring(1, 11) === JSON.stringify(ultimaRecomendacao[0][0].dataGeracao).toString().substring(1, 11)) {
         return false;
@@ -36,6 +41,10 @@ async function gerarRelatorio(idUsuario, idAgencia) {
     const dataCriacaoRelatorio = await db.execute(`
         SELECT dataGeracao FROM recomendacoes WHERE idAgencia = ? ORDER BY dataGeracao DESC LIMIT 1
     `, [idAgencia]);
+
+    if (dataCriacaoRelatorio[0].length === 0 || !dataCriacaoRelatorio[0][0].dataGeracao) {
+        return relatorios;
+    }
 
     const dataCriacao = JSON.stringify(dataCriacaoRelatorio[0][0].dataGeracao).substring(1, 11);
     console.log('Data de criação do relatório:', dataCriacao);
@@ -110,6 +119,10 @@ async function getRelatorios(idUsuario) {
         const dataCriacaoRelatorio = await db.execute(`
             SELECT dataCriacao FROM relatorio WHERE usuario_idusuario = ? ORDER BY dataCriacao DESC LIMIT 1
         `, [idUsuario]);
+
+        if (dataCriacaoRelatorio[0].length === 0 || !dataCriacaoRelatorio[0][0].dataCriacao) {
+            return [];
+        }
 
         const dataCriacao = JSON.stringify(dataCriacaoRelatorio[0][0].dataCriacao).substring(1, 11);
 

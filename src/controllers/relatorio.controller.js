@@ -7,7 +7,7 @@ async function gerarRelatorio(req, res) {
     }
     try {
         const podeGerar = await relatorioService.podeGerarRelatorio(idUsuario, idAgencia)
-        const relatorio = podeGerar ? await relatorioService.gerarRelatorio(idUsuario, idAgencia) : { message: 'Relatórios atualizados. Suba uma nova planilha para gerar novos relatórios.' }
+        const relatorio = podeGerar ? await relatorioService.gerarRelatorio(idUsuario, idAgencia) : { message: 'Não há novos dados disponíveis para gerar relatórios.' }
         return res.json(relatorio)
     } catch (error) {
         console.error('Erro ao gerar relatório:', error)
