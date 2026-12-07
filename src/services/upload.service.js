@@ -1,5 +1,6 @@
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const path = require('node:path');
+const { randomUUID } = require('node:crypto');
 const db = require('../database/db');
 
 async function enviarArquivo(arquivo, idAgencia) {
@@ -16,7 +17,7 @@ async function enviarArquivo(arquivo, idAgencia) {
         tipoArquivo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     }
 
-    const chave = `importacoes/${idAgencia}-${nome}`;
+    const chave = `importacoes/${idAgencia}-${randomUUID()}-${nome}`;
     
     try {
         await cliente.send(new PutObjectCommand({
