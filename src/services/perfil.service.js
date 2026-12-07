@@ -6,7 +6,6 @@ async function getPerfil(id,idAgencia) {
     const resultadoRelatorio = await db.execute('SELECT * FROM relatorio WHERE usuario_idusuario = ?', [id]);
     const resultadoAgencia = await db.execute('SELECT * FROM agencia WHERE idAgencia = ?',[idAgencia] )
     const resultadoPlanilha = await db.execute('SELECT * FROM planilha WHERE agencia_idAgencia = ?',[idAgencia] )
-    console.log('teste',resultadoPlanilha, resultadoRelatorio)
     return {
         usuario: resultado[0][0],
         relatorio: resultadoRelatorio[0],
@@ -71,4 +70,15 @@ async function getPermissoes(idCargo) {
     return resultado;
 }
 
-module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes };
+async function salvarNotificacoes(idUsuario, notificacoesAtivas) {
+    const preferencias = await getPreferencias(idUsuario);
+    if (!preferencias) return null;
+
+    const [resultado] = await db.execute(
+        'UPDATE preferencias_usuario SET receberEmail = ? WHERE idUsuario = ?',
+        [Number(notificacoesAtivas), idUsuario]
+    );
+    return resultado;
+}
+
+module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes, salvarNotificacoes };

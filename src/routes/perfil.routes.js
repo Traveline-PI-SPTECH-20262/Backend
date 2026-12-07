@@ -30,6 +30,10 @@ router.post('/preferencias/:idusuario', function(req, res) {
     perfilController.salvarPreferencias(req, res);
 });
 
+router.post('/notificacoes/:idusuario/:notificacoesAtivas', function(req, res) {
+    perfilController.salvarNotificacoes(req, res);
+});
+
 
 
 module.exports = router

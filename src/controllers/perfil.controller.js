@@ -96,4 +96,26 @@ async function getPermissoes(req, res) {
     }
 }
 
-module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes };
+async function salvarNotificacoes(req, res) {
+    const idUsuario = Number(req.params.idusuario);
+    const valorNotificacoes = req.params.notificacoesAtivas;
+    if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) {
+        return res.status(400).json({ mensagem: 'Usuário inválido.' });
+    }
+    if (valorNotificacoes !== 'true' && valorNotificacoes !== 'false') {
+        return res.status(400).json({ mensagem: 'Informe um valor válido para as notificações.' });
+    }
+    const notificacaoAtiva = valorNotificacoes === 'true';
+
+    try {
+        const resultado = await perfilService.salvarNotificacoes(idUsuario, notificacaoAtiva);
+        if (!resultado) return res.status(404).json({ mensagem: 'Usuário não encontrado.' });
+        return res.status(200).json({ mensagem: 'Notificações atualizadas.' });
+    } catch (erro) {
+        console.error('Erro ao salvar notificacoes:', erro);
+        return res.status(500).json({ mensagem: 'Erro ao salvar notificacoes.' });
+
+    }
+}
+
+module.exports = { getPerfil, editarPerfil, deletarPerfil, getPreferencias, salvarPreferencias, getPermissoes, salvarNotificacoes };
