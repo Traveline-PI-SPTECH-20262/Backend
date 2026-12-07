@@ -3,8 +3,7 @@ const agenciaService = require("../services//adm_agencia.service");
 async function listarAgencias(req, res) {
   try {
     const resultado = await agenciaService.listarAgencias();
-    const cargos = await agenciaService.listarCargos();
-    return res.status(200).json({ agencias: resultado, cargos: cargos });
+    return res.status(200).json({ agencias: resultado });
   } catch (erro) {
     console.error(erro);
     return res.status(500).json({ mensagem: "Erro ao listar agências" });
