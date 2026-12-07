@@ -1,4 +1,5 @@
 const db = require('../database/db');
+const perfilService = require('./perfil.service');
 
 function getfuncionarios(idagencia) {
     const listafuncionarios = db.execute(`SELECT u.*, c.cargo FROM usuario u JOIN cargo c ON c.idCargo = u.idCargo WHERE u.idAgencia = ?`, [idagencia])
@@ -110,11 +111,7 @@ async function excluirCargo(idCargo) {
 
 async function excluirFuncionario(idFuncionario) {
     try {
-        await db.execute('DELETE FROM preferencias_usuario WHERE idUsuario = ?', [idFuncionario]);
-        const [resultado] = await db.execute(
-            'DELETE FROM usuario WHERE idUsuario = ?',
-            [idFuncionario]
-        );
+        await perfilService.deletarPerfil(idFuncionario);
         return { message: 'Funcionário excluído com sucesso.' };
     } catch (erro) {
         console.error('Erro ao excluir funcionário:', erro);

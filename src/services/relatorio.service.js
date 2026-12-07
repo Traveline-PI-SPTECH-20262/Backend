@@ -52,7 +52,7 @@ async function gerarRelatorio(idUsuario, idAgencia) {
     if (relatorios.recomendacoes.length === 0) {
         const prompt = `Te passarei algumas recomendaçoes sobre ${recomendacoes.recomendacoes.length} países que mais enviam turístas. Gere um relatório com titulo, mensagem e descricao para cada recomendação. Organize os relatorios em um JSON array bruto ({ recomendacoes: [...] }), onde cada objeto do array representa uma recomendação. O título deve ser uma frase curta, a mensagem deve ser um resumo curto contando a parte mais importante, a descrição deve conter detalhes sobre a recomendação e em hipótese alguma deve passar de 100 caracteres. Aqui estão as recomendações: ${JSON.stringify(recomendacoes.recomendacoes)}. Importante: NÃO inclua blocos de código nem acento grave, apenas o JSON array bruto (siga exatamente a sintaxe de um JSON, qualquer caractere fora do lugar e/ou inválido quebrará o código JSON.parse()).`
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             contents: prompt,
             config: {
                 temperature: 0.7,
@@ -68,7 +68,7 @@ async function gerarRelatorio(idUsuario, idAgencia) {
     if (relatorios.estados.length === 0) {
         const prompt = `Te passarei algumas recomendaçoes sobre ${recomendacoes.estados.length} estados com mais entradas de turistas. Gere um relatório com titulo, mensagem e descricao para cada recomendação. Organize os relatorios em um JSON array bruto ({ estados: [...] }), onde cada objeto do array representa uma recomendação. O título deve ser uma frase curta, a mensagem deve ser um resumo curto contando a parte mais importante, a descrição deve conter detalhes sobre a recomendação e em hipótese alguma deve passar de 100 caracteres. Aqui estão as recomendações: ${JSON.stringify(recomendacoes.estados)}. Importante: NÃO inclua blocos de código nem acento grave, apenas o JSON array bruto (siga exatamente a sintaxe de um JSON, qualquer caractere fora do lugar e/ou inválido quebrará o código JSON.parse()).`
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
             contents: prompt,
             config: {
                 temperature: 0.7,

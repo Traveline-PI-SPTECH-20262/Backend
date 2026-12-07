@@ -52,6 +52,21 @@ const { randomInt } = require('crypto');
 
             const idAgencia = resultado.insertId;
 
+            await conexao.execute(
+                "INSERT INTO cargo (cargo, idAgencia) VALUES ('Administrador', ?), ('Gerente', ?), ('Analista', ?)",
+                [idAgencia, idAgencia, idAgencia]
+            );
+            await conexao.execute(
+                `INSERT INTO permissao (idTela, idCargo)
+                 SELECT t.idTela, c.idCargo FROM cargo c CROSS JOIN tela t
+                 WHERE c.idAgencia = ? AND ((c.cargo = 'Administrador' AND t.tela = 'Painel Administrativo')
+           OR (c.cargo = 'Gerente' AND t.tela <> 'Painel Administrativo')
+           OR (c.cargo = 'Analista' AND t.tela IN (
+               'Visão Geral', 'Recomendações', 'Relatórios', 'Upload de Arquivos'
+           )))`,
+                [idAgencia]
+            );
+
             let token;
             let cadastrado = false;
 
