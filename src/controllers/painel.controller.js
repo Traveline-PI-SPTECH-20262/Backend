@@ -45,6 +45,11 @@ async function atualizarFuncionario(req, res) {
         const resultado = await painelService.atualizarFuncionario(idFuncionario, { nome, cargo, email });
         return res.status(200).json(resultado);
     } catch (erro) {
+        if (erro.code === 'ER_DUP_ENTRY') {
+    return res.status(409).json({
+        message: 'Este e-mail já está cadastrado.'
+    });
+}
         if (erro.statusCode) {
             return res.status(erro.statusCode).json({ message: erro.message });
         }

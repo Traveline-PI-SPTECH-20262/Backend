@@ -92,7 +92,7 @@ async function gerarRelatorio(idUsuario, idAgencia) {
                 );
             } catch (error) {
                 console.error('Erro ao inserir recomendação no banco de dados:', error);
-                break
+                throw error;
             }
         }
 
@@ -106,7 +106,7 @@ async function gerarRelatorio(idUsuario, idAgencia) {
                 );
             } catch (error) {
                 console.error('Erro ao inserir estado no banco de dados:', error);
-                break
+                throw error;
             }
         }
     }

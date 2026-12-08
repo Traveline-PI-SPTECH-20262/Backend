@@ -20,6 +20,12 @@ function editarPerfil(req, res) {
             });
         })
         .catch(function(erro) {
+            if (erro.code === 'ER_DUP_ENTRY') {
+    return res.status(409).json({
+        mensagem: 'Este e-mail já está cadastrado.'
+    });
+}
+            
             console.log(erro);
             res.status(500).json({
                 mensagem: 'Erro'

@@ -9,8 +9,8 @@ const upload = multer({
     limits: { fileSize: 20 * 1024 * 1024, files: 1, fields: 1 },
     fileFilter: function (req, arquivo, callback) {
         const extensao = path.extname(arquivo.originalname).toLowerCase();
-        if (extensao !== '.xlsx' && extensao !== '.xls') {
-            return callback(new Error('Envie um arquivo Excel (.xlsx ou .xls).'));
+        if (extensao !== '.xlsx') {
+            return callback(new Error('Envie um arquivo Excel (.xlsx).'));
         }
         callback(null, true);
     }

@@ -15,6 +15,11 @@ async function getPerfil(id,idAgencia) {
 }
 
 async function editarPerfil(idusuario, nome, email) {
+    const [verificacaoEmail] = await db.execute('SELECT * FROM usuario WHERE email = ? AND idusuario != ?', [email, idusuario]);
+    if (verificacaoEmail.length > 0) {
+        throw new Error('E-mail já cadastrado!');
+    }
+
     const [resultado] = await db.execute(
         'UPDATE usuario SET nome = ?, email = ? WHERE idusuario = ?',
         [nome, email, idusuario]

@@ -46,7 +46,7 @@ async function register(req, res) {
             await conexao.rollback();
             return res.status(400).json({ message: 'E-mail já cadastrado!' });
         }
-        const [cargos] = await conexao.execute('SELECT idCargo FROM cargo WHERE idCargo = ?', [idCargo]);
+        const [cargos] = await conexao.execute('SELECT idCargo FROM cargo WHERE idCargo = ? AND idAgencia = ?', [idCargo, codigos[0].idAgencia]);
         if (cargos.length === 0) {
             await conexao.rollback();
             return res.status(400).json({ message: 'Selecione um cargo válido.' });
